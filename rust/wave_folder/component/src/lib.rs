@@ -6,7 +6,7 @@ use conformal_component::parameters::{self, Flags, InfoRef, TypeSpecificInfoRef}
 use conformal_component::pzip;
 use conformal_component::{Component as ComponentTrait, ProcessingEnvironment, Processor};
 
-use folder::Folder;
+use folder::{FoldParams, Folder};
 
 const PARAMETERS: [InfoRef<'static, &'static str>; 7] = [
     InfoRef {
@@ -135,12 +135,14 @@ impl EffectTrait for Effect {
                     folder.fold(
                         self.sampling_rate,
                         *input_sample,
-                        fold_type,
-                        fold_amount,
-                        fold_gain,
-                        saturate_gain,
-                        feedback_gain,
-                        anti_alias,
+                        FoldParams {
+                            fold_type,
+                            fold_amount,
+                            fold_gain,
+                            saturate_gain,
+                            feedback_gain,
+                            anti_alias,
+                        },
                     )
                 }
             }

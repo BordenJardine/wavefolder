@@ -1,5 +1,16 @@
 const SIN_TYPE: u32 = 0;
 
+/// Per-sample parameter values that control a single call to [`Folder::fold`].
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct FoldParams {
+    pub(crate) fold_type: u32, // sin/tri wave folding
+    pub(crate) fold_amount: f32,
+    pub(crate) fold_gain: f32,
+    pub(crate) saturate_gain: f32,
+    pub(crate) feedback_gain: f32,
+    pub(crate) anti_alias: bool,
+}
+
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Folder {
     prev_output: f32,
@@ -8,17 +19,15 @@ pub(crate) struct Folder {
 }
 
 impl Folder {
-    pub(crate) fn fold(
-        &mut self,
-        sampling_rate: f32,
-        sample: f32,
-        fold_type: u32, // sin/tri wave folding
-        fold_amount: f32,
-        fold_gain: f32,
-        saturate_gain: f32,
-        feedback_gain: f32,
-        anti_alias: bool,
-    ) -> f32 {
+    pub(crate) fn fold(&mut self, sampling_rate: f32, sample: f32, params: FoldParams) -> f32 {
+        let FoldParams {
+            fold_type,
+            fold_amount,
+            fold_gain,
+            saturate_gain,
+            feedback_gain,
+            anti_alias,
+        } = params;
         let fold_input = sample * fold_amount;
         let freq = sampling_rate / 2.5;
 

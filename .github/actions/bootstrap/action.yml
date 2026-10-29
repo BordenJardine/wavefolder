@@ -30,6 +30,17 @@ runs:
         echo "VST3_SDK_DIR=$RUNNER_TEMP/vst3sdk" >> .env
       shell: bash
 
+    # The macOS runner image ships its own cargo, which can shadow the rustup
+    # toolchain we pin below. Put rustup's proxies first on PATH.
+    - name: Prefer rustup toolchain on macOS
+      if: runner.os == 'macOS'
+      run: |
+        echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+        if brew --prefix rustup >/dev/null 2>&1; then
+          echo "$(brew --prefix rustup)/bin" >> "$GITHUB_PATH"
+        fi
+      shell: bash
+
     - run: bun run bootstrap-rust-toolchain --rust-version 1.93.1
       shell: bash
 
